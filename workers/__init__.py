@@ -1,0 +1,1 @@
+"""FaceFind worker package."""
