@@ -3,11 +3,14 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_current_user, get_db
 from ..models.event_model import Event
+from ..models.face_model import Face
 from ..models.person_model import Person
+from ..models.photo_model import Photo
 from ..models.user_model import User
 from ..schemas.event_schema import EventCreate, EventRead
 from ..schemas.face_schema import FaceRead
@@ -28,6 +31,25 @@ from ..services.person_service import PersonService
 from ..services.search_service import SearchService
 
 router = APIRouter(tags=["events"])
+
+
+def _event_read_with_counts(event: Event, db: Session) -> EventRead:
+    """Build an EventRead with photo_count and face_count populated."""
+    photo_count = (
+        db.query(func.count(Photo.photo_id))
+        .filter(Photo.event_id == event.event_id)
+        .scalar()
+    ) or 0
+    face_count = (
+        db.query(func.count(Face.face_id))
+        .join(Photo, Face.photo_id == Photo.photo_id)
+        .filter(Photo.event_id == event.event_id)
+        .scalar()
+    ) or 0
+    data = EventRead.model_validate(event)
+    data.photo_count = photo_count
+    data.face_count = face_count
+    return data
 
 
 def _to_person_read(row: dict) -> PersonRead:
@@ -78,7 +100,7 @@ def list_events(
 ) -> list[EventRead]:
     service = EventService(db)
     events = service.list_events(user.user_id)
-    return [EventRead.model_validate(event) for event in events]
+    return [_event_read_with_counts(event, db) for event in events]
 
 
 @router.get("/events/{event_id}", response_model=EventRead)
@@ -97,7 +119,7 @@ def get_event(
 
     if event.user_id != user.user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
-    return EventRead.model_validate(event)
+    return _event_read_with_counts(event, db)
 
 
 @router.get("/events/{event_id}/share-link")
@@ -131,7 +153,7 @@ def get_shared_event(share_token: str, db: Session = Depends(get_db)) -> EventRe
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Event not found"
         )
-    return EventRead.model_validate(event)
+    return _event_read_with_counts(event, db)
 
 
 @router.get("/events/{event_id}/persons", response_model=list[PersonRead])

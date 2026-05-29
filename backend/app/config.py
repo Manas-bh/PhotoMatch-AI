@@ -30,12 +30,12 @@ class Settings(BaseSettings):
     qdrant_vector_size: int = 512
     vector_top_k: int = 200
     vector_match_threshold: float = 0.72
-    person_match_threshold: float = 0.66
-    person_match_strong_threshold: float = 0.72
+    person_match_threshold: float = 0.45
+    person_match_strong_threshold: float = 0.55
     person_match_probe_k: int = 100
-    person_match_min_votes: int = 2
+    person_match_min_votes: int = 1
     person_match_top_scores_per_person: int = 5
-    person_match_min_score_floor: float = 0.4
+    person_match_min_score_floor: float = 0.3
     person_match_vote_norm: int = 8
     person_match_rank_best_weight: float = 0.5
     person_match_rank_top_avg_weight: float = 0.3
@@ -49,9 +49,9 @@ class Settings(BaseSettings):
     person_quality_max_face_aspect_ratio: float = 2.2
 
     person_reconcile_enabled: bool = True
-    person_reconcile_min_faces: int = 2
+    person_reconcile_min_faces: int = 1
     person_reconcile_samples_per_person: int = 6
-    person_reconcile_merge_threshold: float = 0.8
+    person_reconcile_merge_threshold: float = 0.55
     person_reconcile_max_persons: int = 300
     person_reconcile_max_pairs: int = 20000
 

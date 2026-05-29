@@ -23,4 +23,4 @@ ENV PYTHONPATH=/app
 
 USER appuser
 
-CMD ["celery", "-A", "workers.celery_worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
+CMD ["celery", "-A", "workers.celery_worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]

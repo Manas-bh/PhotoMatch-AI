@@ -28,3 +28,5 @@ class EventRead(BaseModel):
     event_name: str
     share_token: str
     created_at: datetime
+    photo_count: int = 0
+    face_count: int = 0

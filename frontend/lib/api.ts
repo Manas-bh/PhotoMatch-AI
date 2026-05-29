@@ -6,6 +6,8 @@ export interface EventItem {
   event_name: string;
   share_token: string;
   created_at: string;
+  photo_count: number;
+  face_count: number;
 }
 
 export interface PhotoItem {
